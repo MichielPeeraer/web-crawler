@@ -1,0 +1,23 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
+import type { ExtractedPageData } from "./crawl.js";
+
+export function writeJSONReport(
+    pageData: Record<string, ExtractedPageData>,
+    filename = "report.json",
+): void {
+    if (!pageData || Object.keys(pageData).length === 0) {
+        console.log("No data to write to JSON");
+        return;
+    }
+
+    const sorted = Object.values(pageData).sort((a, b) =>
+        a.url.localeCompare(b.url),
+    );
+
+    const json = JSON.stringify(sorted, null, 2);
+    const filePath = path.resolve(process.cwd(), filename);
+    fs.writeFileSync(filePath, json, { encoding: "utf-8" });
+
+    console.log(`Report written to ${filePath}`);
+}
